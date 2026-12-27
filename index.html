@@ -207,8 +207,9 @@ footer .fine{font-size:11px; color:var(--ink-dim); line-height:1.85; margin:0 au
             <stop offset="100%" stop-color="#f4dfa8"/>
           </linearGradient>
           <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#9be0bd"/>
-            <stop offset="100%" stop-color="#d7b26d"/>
+            <stop offset="0%" stop-color="#57b98e"/>
+            <stop offset="55%" stop-color="#8fcfa8"/>
+            <stop offset="100%" stop-color="#e0bd76"/>
           </linearGradient>
           <radialGradient id="ground" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="rgba(215,178,109,.30)"/>
@@ -404,6 +405,7 @@ var HASANAT = (function(){
   /* ---------- الشجرة ---------- */
   var leafLayer = $("leaves");
   var canopyGlow = $("canopyGlow");
+  var branchEls = Array.prototype.slice.call(document.querySelectorAll("#branches path"));
   var slots = [];
 
   function rng(seed){
@@ -411,59 +413,130 @@ var HASANAT = (function(){
     return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   }
 
-  /* أوراق الشجرة تُوزَّع في مجموعات (كانوبي) ثم تُخلط بالتناوب
-     حتى تنمو الشجرة متوازنة مع أول ورقة كما مع المئتين */
+  /* أوراق الأغصان أولًا: تبدأ الشجرة بالتبرعم على الأغصان نفسها،
+     ثم تمتلئ الكانوبي تدريجيًّا */
   var CLUSTERS = [
-    {x:160, y:118, rx:48, ry:34, n:48},
-    {x:110, y:150, rx:42, ry:30, n:42},
-    {x:210, y:150, rx:42, ry:30, n:42},
-    {x:132, y:186, rx:34, ry:22, n:28},
-    {x:188, y:186, rx:34, ry:22, n:28},
-    {x:160, y:154, rx:30, ry:24, n:26}
+    {x:160, y:116, rx:48, ry:34, n:52},
+    {x:110, y:150, rx:42, ry:30, n:44},
+    {x:210, y:150, rx:42, ry:30, n:44},
+    {x:132, y:186, rx:34, ry:22, n:26},
+    {x:188, y:186, rx:34, ry:22, n:26},
+    {x:160, y:152, rx:28, ry:22, n:22}
   ];
 
   function buildSlots(){
     var rand = rng(20261227);
-    var lists = CLUSTERS.map(function(c){
-      var arr = [];
-      for(var i = 0; i < c.n; i++){
-        var a = rand() * Math.PI * 2, r = Math.sqrt(rand());
-        arr.push({
-          x: c.x + Math.cos(a) * r * c.rx,
-          y: c.y + Math.sin(a) * r * c.ry,
-          rot: a * 180 / Math.PI + (rand() - 0.5) * 26,
-          s: 0.85 + rand() * 0.45,
-          blossom: rand() < 0.15
+    var out = [];
+
+    function farEnough(x, y, min){
+      for(var i = 0; i < out.length; i++){
+        var dx = out[i].x - x, dy = out[i].y - y;
+        if(dx * dx + dy * dy < min * min) return false;
+      }
+      return true;
+    }
+
+    /* 1) على الأغصان */
+    var branch = [];
+    branchEls.forEach(function(p, bi){
+      var len = 0;
+      try{ len = p.getTotalLength(); }catch(e){ len = 0; }
+      if(!len) return;
+      var n = Math.max(2, Math.round(len / 17));
+      for(var i = 1; i <= n; i++){
+        var t = i / n;
+        if(bi === 0 && t < 0.85) continue;      /* الجذع نفسه: لا أوراق عليه */
+        var pt = p.getPointAtLength(len * t);
+        if(pt.y > 216) continue;                 /* لا أوراق أسفل التاج */
+        var prev = p.getPointAtLength(Math.max(0, len * t - 2));
+        var ang = Math.atan2(pt.y - prev.y, pt.x - prev.x) * 180 / Math.PI;
+        var side = rand() < 0.5 ? -1 : 1;
+        var off = 3.5 + rand() * 3.5;
+        var nx = Math.sin(ang * Math.PI / 180) * off * side;
+        var ny = -Math.cos(ang * Math.PI / 180) * off * side;
+        branch.push({
+          x: pt.x + nx + (rand() - 0.5) * 3,
+          y: pt.y + ny + (rand() - 0.5) * 3,
+          rot: ang + (rand() - 0.5) * 46,
+          s: 0.78 + rand() * 0.3,
+          blossom: false,
+          t: t
         });
+      }
+    });
+    branch.sort(function(a, b){ return a.t - b.t; });
+    branch.forEach(function(b){ if(farEnough(b.x, b.y, 6)) out.push(b); });
+
+    /* 2) في الكانوبي */
+    var lists = CLUSTERS.map(function(c){
+      var arr = [], guard = 0;
+      while(arr.length < c.n && guard < c.n * 60){
+        guard++;
+        var a = rand() * Math.PI * 2, r = Math.sqrt(rand());
+        var x = c.x + Math.cos(a) * r * c.rx;
+        var y = c.y + Math.sin(a) * r * c.ry;
+        if(!farEnough(x, y, 9.5)) continue;
+        var leaf = {
+          x: x, y: y,
+          rot: a * 180 / Math.PI + (rand() - 0.5) * 26,
+          s: 0.85 + rand() * 0.4,
+          blossom: rand() < 0.14
+        };
+        arr.push(leaf);
+        out.push(leaf);
       }
       return arr;
     });
-    slots = [];
+
+    /* 3) خلط الكانوبي بالتناوب حتى ينمو متوازنًا */
+    var merged = out.slice(0, out.length - lists.reduce(function(a, l){ return a + l.length; }, 0));
     var maxLen = Math.max.apply(null, lists.map(function(l){ return l.length; }));
     for(var i = 0; i < maxLen; i++){
-      for(var j = 0; j < lists.length; j++){ if(lists[j][i]) slots.push(lists[j][i]); }
+      for(var j = 0; j < lists.length; j++){ if(lists[j][i]) merged.push(lists[j][i]); }
     }
-    slots = slots.slice(0, MAX_LEAVES);
+    slots = merged.slice(0, MAX_LEAVES);
   }
 
   var SVGNS = "http://www.w3.org/2000/svg";
+  function blossomPath(){
+    var d = "";
+    for(var i = 0; i < 5; i++){
+      var a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      var cx = Math.cos(a) * 3.6, cy = Math.sin(a) * 3.6;
+      d += "M" + (cx - 2.1).toFixed(2) + " " + cy.toFixed(2) +
+           " a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0 ";
+    }
+    return d;
+  }
+  var BLOSSOM_D = blossomPath();
+
   function makeLeaf(slot, i){
+    var outer = document.createElementNS(SVGNS, "g");
+    outer.setAttribute("transform", "translate(" + slot.x.toFixed(1) + "," + slot.y.toFixed(1) + ") rotate(" + slot.rot.toFixed(0) + ") scale(" + slot.s.toFixed(2) + ")");
     var g = document.createElementNS(SVGNS, "g");
     g.setAttribute("class", "leaf");
-    g.setAttribute("transform", "translate(" + slot.x.toFixed(1) + "," + slot.y.toFixed(1) + ") rotate(" + slot.rot.toFixed(0) + ") scale(" + slot.s.toFixed(2) + ")");
-    var shape = document.createElementNS(SVGNS, "path");
     if(slot.blossom){
-      shape.setAttribute("d", "M0 0 C4 -6 11 -6 11 0 C11 6 4 6 0 0 Z M-5 -2 C-11 -7 -12 4 -5 2 Z M5 2 C12 7 13 -4 6 -2 Z");
-      shape.setAttribute("fill", "#f4dfa8");
-      shape.setAttribute("opacity", "0.95");
+      var fl = document.createElementNS(SVGNS, "path");
+      fl.setAttribute("d", BLOSSOM_D);
+      fl.setAttribute("fill", "#f4dfa8");
+      fl.setAttribute("opacity", "0.95");
+      g.appendChild(fl);
+      var core = document.createElementNS(SVGNS, "circle");
+      core.setAttribute("r", "1.7");
+      core.setAttribute("fill", "#a9822f");
+      g.appendChild(core);
     } else {
+      var shape = document.createElementNS(SVGNS, "path");
       shape.setAttribute("d", "M0 0 C5 -5 13 -4 17 0 C13 4 5 5 0 0 Z");
       shape.setAttribute("fill", "url(#leafG)");
-      shape.setAttribute("opacity", "0.92");
+      shape.setAttribute("opacity", "0.95");
+      shape.setAttribute("stroke", "rgba(244,223,168,.22)");
+      shape.setAttribute("stroke-width", "0.5");
+      g.appendChild(shape);
     }
-    g.appendChild(shape);
+    outer.appendChild(g);
     g.style.transitionDelay = Math.min(i * 16, 1500) + "ms";
-    leafLayer.appendChild(g);
+    leafLayer.appendChild(outer);
     return g;
   }
 
@@ -475,7 +548,7 @@ var HASANAT = (function(){
       var i = leaves.length;
       leaves.push(makeLeaf(slots[i], i));
     }
-    if(canopyGlow) canopyGlow.setAttribute("opacity", Math.min(0.5, 0.08 + want * 0.007).toFixed(3));
+    if(canopyGlow) canopyGlow.setAttribute("opacity", Math.min(0.5, 0.07 + want * 0.007).toFixed(3));
     requestAnimationFrame(function(){
       for(var k = 0; k < want; k++){ if(!leaves[k].classList.contains("on")) leaves[k].classList.add("on"); }
     });
