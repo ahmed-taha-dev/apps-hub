@@ -214,6 +214,11 @@ footer .fine{font-size:11px; color:var(--ink-dim); line-height:1.85; margin:0 au
             <stop offset="0%" stop-color="rgba(215,178,109,.30)"/>
             <stop offset="100%" stop-color="rgba(215,178,109,0)"/>
           </radialGradient>
+          <radialGradient id="canopy" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(94,207,158,.30)"/>
+            <stop offset="60%" stop-color="rgba(215,178,109,.14)"/>
+            <stop offset="100%" stop-color="rgba(215,178,109,0)"/>
+          </radialGradient>
           <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="3"/>
           </filter>
@@ -222,21 +227,24 @@ footer .fine{font-size:11px; color:var(--ink-dim); line-height:1.85; margin:0 au
         <ellipse cx="160" cy="286" rx="118" ry="20" fill="url(#ground)"/>
         <ellipse cx="160" cy="284" rx="42" ry="6" fill="rgba(215,178,109,.22)" filter="url(#soft)"/>
 
-        <g id="branches" fill="none" stroke="url(#bark)" stroke-linecap="round">
-          <path d="M160 284 C160 252 160 224 160 198" stroke-width="9"/>
-          <path d="M160 206 C160 172 152 146 134 118" stroke-width="6.4"/>
-          <path d="M160 206 C161 172 172 148 192 116" stroke-width="6.4"/>
-          <path d="M142 148 C130 132 116 124 100 120" stroke-width="4.2"/>
-          <path d="M178 150 C190 134 204 126 220 121" stroke-width="4.2"/>
-          <path d="M134 122 C126 108 118 100 108 92" stroke-width="3.4"/>
-          <path d="M190 120 C198 106 206 98 216 90" stroke-width="3.4"/>
-          <path d="M160 168 C158 148 157 132 156 112" stroke-width="3.6"/>
-          <path d="M156 114 C150 100 144 92 136 84" stroke-width="2.6"/>
-          <path d="M156 114 C164 100 172 94 180 88" stroke-width="2.6"/>
-          <path d="M110 96 C104 88 98 84 90 80" stroke-width="2.2"/>
-          <path d="M214 94 C220 86 226 82 234 78" stroke-width="2.2"/>
-          <path d="M126 156 C114 150 106 146 96 144" stroke-width="2.6"/>
-          <path d="M196 158 C208 152 216 148 226 146" stroke-width="2.6"/>
+        <ellipse id="canopyGlow" cx="160" cy="152" rx="112" ry="92" fill="url(#canopy)" opacity="0.08"/>
+
+        <g id="branches" fill="none" stroke="url(#bark)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M160 288 C157 268 157 248 160 230" stroke-width="12"/>
+          <path d="M160 233 C150 217 136 207 116 198" stroke-width="8.5"/>
+          <path d="M160 233 C170 217 184 207 204 198" stroke-width="8.5"/>
+          <path d="M160 232 C160 214 160 196 160 174" stroke-width="7"/>
+          <path d="M116 198 C105 188 95 176 89 161" stroke-width="5"/>
+          <path d="M204 198 C215 188 225 176 231 161" stroke-width="5"/>
+          <path d="M116 198 C112 185 110 172 110 159" stroke-width="4"/>
+          <path d="M204 198 C208 185 210 172 210 159" stroke-width="4"/>
+          <path d="M160 176 C152 166 144 158 136 150" stroke-width="3.8"/>
+          <path d="M160 176 C168 166 176 158 184 150" stroke-width="3.8"/>
+          <path d="M89 162 C83 152 79 141 77 130" stroke-width="3"/>
+          <path d="M231 162 C237 152 241 141 243 130" stroke-width="3"/>
+          <path d="M136 151 C129 142 123 133 120 124" stroke-width="2.6"/>
+          <path d="M184 151 C191 142 197 133 200 124" stroke-width="2.6"/>
+          <path d="M160 175 C160 164 160 154 161 142" stroke-width="2.8"/>
         </g>
 
         <g id="leaves"></g>
@@ -331,7 +339,11 @@ var HASANAT = (function(){
       var ctl = ("AbortController" in window) ? new AbortController() : null;
       var timer = setTimeout(function(){ settled = true; if(ctl){ try{ ctl.abort(); }catch(e){} } resolve(null); }, TIMEOUT);
       fetch(url, {cache:"no-store", mode:"cors", credentials:"omit", signal: ctl ? ctl.signal : undefined})
-        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(r){
+          /* 404 = مفتاح جديد لم يُسجَّل فيه شيء بعد، فقيمته صفر عن حق */
+          if(r.status === 404) return {value:0};
+          return r.ok ? r.json() : null;
+        })
         .then(function(d){
           if(settled) return; settled = true; clearTimeout(timer);
           resolve(d && typeof d.value === "number" && isFinite(d.value) ? d.value : null);
@@ -391,7 +403,7 @@ var HASANAT = (function(){
 
   /* ---------- الشجرة ---------- */
   var leafLayer = $("leaves");
-  var branches = Array.prototype.slice.call(document.querySelectorAll("#branches path"));
+  var canopyGlow = $("canopyGlow");
   var slots = [];
 
   function rng(seed){
@@ -399,30 +411,38 @@ var HASANAT = (function(){
     return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   }
 
+  /* أوراق الشجرة تُوزَّع في مجموعات (كانوبي) ثم تُخلط بالتناوب
+     حتى تنمو الشجرة متوازنة مع أول ورقة كما مع المئتين */
+  var CLUSTERS = [
+    {x:160, y:118, rx:48, ry:34, n:48},
+    {x:110, y:150, rx:42, ry:30, n:42},
+    {x:210, y:150, rx:42, ry:30, n:42},
+    {x:132, y:186, rx:34, ry:22, n:28},
+    {x:188, y:186, rx:34, ry:22, n:28},
+    {x:160, y:154, rx:30, ry:24, n:26}
+  ];
+
   function buildSlots(){
     var rand = rng(20261227);
-    var perPath = [16, 26, 26, 22, 22, 18, 18, 24, 12, 12, 10, 10, 12, 12];
-    branches.forEach(function(p, pi){
-      var n = perPath[pi] || 10;
-      var len = 0;
-      try{ len = p.getTotalLength(); }catch(e){ len = 0; }
-      if(!len) return;
-      for(var i = 0; i < n; i++){
-        var t = (i + 0.6) / n;
-        var pt;
-        try{ pt = p.getPointAtLength(len * t); }catch(e){ continue; }
-        var jitterX = (rand() - 0.5) * 26;
-        var jitterY = (rand() - 0.5) * 22;
-        slots.push({
-          x: pt.x + jitterX,
-          y: pt.y + jitterY,
-          r: -60 + rand() * 120,
-          s: 0.72 + rand() * 0.5,
-          blossom: rand() < 0.16
+    var lists = CLUSTERS.map(function(c){
+      var arr = [];
+      for(var i = 0; i < c.n; i++){
+        var a = rand() * Math.PI * 2, r = Math.sqrt(rand());
+        arr.push({
+          x: c.x + Math.cos(a) * r * c.rx,
+          y: c.y + Math.sin(a) * r * c.ry,
+          rot: a * 180 / Math.PI + (rand() - 0.5) * 26,
+          s: 0.85 + rand() * 0.45,
+          blossom: rand() < 0.15
         });
       }
+      return arr;
     });
-    slots.sort(function(a, b){ return a.y - b.y; });
+    slots = [];
+    var maxLen = Math.max.apply(null, lists.map(function(l){ return l.length; }));
+    for(var i = 0; i < maxLen; i++){
+      for(var j = 0; j < lists.length; j++){ if(lists[j][i]) slots.push(lists[j][i]); }
+    }
     slots = slots.slice(0, MAX_LEAVES);
   }
 
@@ -430,21 +450,19 @@ var HASANAT = (function(){
   function makeLeaf(slot, i){
     var g = document.createElementNS(SVGNS, "g");
     g.setAttribute("class", "leaf");
-    g.setAttribute("transform", "translate(" + slot.x.toFixed(1) + "," + slot.y.toFixed(1) + ") rotate(" + slot.r.toFixed(0) + ") scale(" + slot.s.toFixed(2) + ")");
-    var shape;
+    g.setAttribute("transform", "translate(" + slot.x.toFixed(1) + "," + slot.y.toFixed(1) + ") rotate(" + slot.rot.toFixed(0) + ") scale(" + slot.s.toFixed(2) + ")");
+    var shape = document.createElementNS(SVGNS, "path");
     if(slot.blossom){
-      shape = document.createElementNS(SVGNS, "path");
-      shape.setAttribute("d", "M0 0 C3 -5 9 -5 9 0 C9 5 3 5 0 0 Z M-4 -1 C-9 -5 -9 3 -4 2 Z M4 2 C9 6 11 -2 6 -2 Z");
+      shape.setAttribute("d", "M0 0 C4 -6 11 -6 11 0 C11 6 4 6 0 0 Z M-5 -2 C-11 -7 -12 4 -5 2 Z M5 2 C12 7 13 -4 6 -2 Z");
       shape.setAttribute("fill", "#f4dfa8");
       shape.setAttribute("opacity", "0.95");
     } else {
-      shape = document.createElementNS(SVGNS, "path");
-      shape.setAttribute("d", "M0 0 C4 -6 12 -6 16 0 C12 6 4 6 0 0 Z");
+      shape.setAttribute("d", "M0 0 C5 -5 13 -4 17 0 C13 4 5 5 0 0 Z");
       shape.setAttribute("fill", "url(#leafG)");
-      shape.setAttribute("opacity", "0.9");
+      shape.setAttribute("opacity", "0.92");
     }
     g.appendChild(shape);
-    g.style.transitionDelay = Math.min(i * 18, 1400) + "ms";
+    g.style.transitionDelay = Math.min(i * 16, 1500) + "ms";
     leafLayer.appendChild(g);
     return g;
   }
@@ -457,6 +475,7 @@ var HASANAT = (function(){
       var i = leaves.length;
       leaves.push(makeLeaf(slots[i], i));
     }
+    if(canopyGlow) canopyGlow.setAttribute("opacity", Math.min(0.5, 0.08 + want * 0.007).toFixed(3));
     requestAnimationFrame(function(){
       for(var k = 0; k < want; k++){ if(!leaves[k].classList.contains("on")) leaves[k].classList.add("on"); }
     });
@@ -517,6 +536,9 @@ var HASANAT = (function(){
   HASANAT.openOnce("hub_open");
   load(true);
   setTimeout(function(){ load(true); }, 2500);
+  /* تحديث حي: كل نصف دقيقة، وفور عودة الصفحة إلى الواجهة */
+  setInterval(function(){ if(!document.hidden) load(true); }, 30000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) load(true); });
 
   var shareUrl = location.href.split("#")[0];
 
