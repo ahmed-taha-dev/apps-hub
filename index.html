@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>برامج أحمد طه</title>
-<meta name="description" content="برامج نافعة تعمل دون إنترنت: حاسبة الزكاة، مواقيت الصلاة والقبلة، المسبحة، زاد اليوم، رفيق الحافظ. وميزان حسنات مشترك يزيد مع كل استخدام حقيقي. تصميم وإعداد: أحمد محمد طه.">
+<title>برامج نافعة</title>
+<meta name="description" content="تطبيقات نافعة تعمل دون إنترنت: حاسبة الزكاة، مواقيت الصلاة والقبلة، المسبحة، زاد اليوم، ورفيق الحافظ.">
 <meta name="theme-color" content="#04231c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="برامج أحمد طه">
-<meta property="og:description" content="برامج نافعة تعمل دون إنترنت، وميزان حسنات مشترك يزيد مع كل حساب واستخدام حقيقي في العالم.">
+<meta property="og:title" content="برامج نافعة">
+<meta property="og:description" content="تطبيقات نافعة تعمل دون إنترنت: حاسبة الزكاة، مواقيت الصلاة والقبلة، المسبحة، زاد اليوم، ورفيق الحافظ.">
 <meta property="og:locale" content="ar_AR">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,29 +171,12 @@ footer .fine{font-size:11px; color:var(--ink-dim); line-height:1.85; margin:0 au
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2.6 6.1 6.6.5-5 4.3 1.5 6.5L12 16.6 6.3 19.9l1.5-6.5-5-4.3 6.6-.5z" stroke="currentColor" stroke-width="1.2"/></svg>
       <i></i>
     </div>
-    <h1>برامج أحمد طه</h1>
+    <h1>برامج نافعة</h1>
     <p class="tag">تطبيقاتٌ نافعة، تعمل على جهازك دون إنترنت، ولا تجمع منك بياناتٍ ولا تُرسلها.</p>
     <div class="rule"></div>
   </header>
 
-  <section class="card mizan" aria-labelledby="mizan-h">
-    <span class="live" id="liveState"><span class="dot"></span><span id="liveText">عدّادٌ حي، يتحدّث الآن</span></span>
-    <h2 id="mizan-h">ميزان الحسنات</h2>
-    <p class="hint">عدّادٌ واحدٌ مشترك بين كل من يستخدم هذه البرامج في العالم: يزيد مع كل حسابِ زكاةٍ يُتمّه أحدهم، ومع كل فتحٍ لبرنامج، ومع كل مشاركة. رقمٌ حقيقي، لا مُبالغٌ فيه ولا مُقدَّر.</p>
-
-    <div class="total">
-      <span class="n" id="totalN">—</span>
-      <span class="lbl">إجمالي الأعمال المحسوبة في العالم</span>
-    </div>
-
-    <div class="rows">
-      <div class="cell"><div class="num" id="nCalc">—</div><div class="k">حساب زكاة</div></div>
-      <div class="cell"><div class="num" id="nOpen">—</div><div class="k">فتحة للبرامج</div></div>
-      <div class="cell"><div class="num" id="nShare">—</div><div class="k">مشاركة</div></div>
-    </div>
-
-    <p class="note" id="mizanNote">العدّاد <b>عام ومشترك</b>، ولا يعرف من أنت: لا أسماء ولا أرقامًا ولا مواقع. وإن انقطع الاتصال ظهر آخر رقمٍ معروف.</p>
-  </section>
+  
 
   <section class="card tree-card" aria-labelledby="tree-h">
     <h2 id="tree-h">شجرة الصدقة الجارية</h2>
@@ -251,7 +234,7 @@ footer .fine{font-size:11px; color:var(--ink-dim); line-height:1.85; margin:0 au
         <g id="leaves"></g>
       </svg>
     </div>
-    <p class="caption">كلُّ ورقةٍ هنا <b>حدثٌ حقيقي</b> وقع في العالم. والرقمُ في الأعلى هو العدد الدقيق.</p>
+    <p class="caption">كلُّ ورقةٍ هنا <b>حدثٌ حقيقي</b> وقع في العالم.</p>
   </section>
 
   <section class="card" aria-labelledby="apps-h">
@@ -560,40 +543,22 @@ var HASANAT = (function(){
   }
 
   function render(stats, live){
-    var calc = stats.zakat_calc, opens = (stats.zakat_open || 0) + (stats.salah_open || 0) + (stats.hub_open || 0), share = stats.share;
-    var known = (typeof calc === "number" && typeof share === "number" && (typeof stats.zakat_open === "number"));
+    var calc = stats.zakat_calc;
+    var opens = (stats.zakat_open || 0) + (stats.salah_open || 0) + (stats.hub_open || 0);
+    var share = stats.share;
     var total = (typeof calc === "number" ? calc : 0) + opens + (typeof share === "number" ? share : 0);
 
     if(live){
-      setText($("nCalc"), calc);
-      setText($("nOpen"), opens);
-      setText($("nShare"), share);
-      var tn = $("totalN");
-      var prev = lastTotal;
-      tn.textContent = total.toLocaleString("en-US");
       lastTotal = total;
-      if(prev !== null && total > prev){ tn.classList.remove("bump"); void tn.offsetWidth; tn.classList.add("bump"); }
-      $("liveState").classList.remove("off");
-      $("liveText").textContent = "عدّادٌ حي، يتحدّث الآن";
       renderTree(total);
     } else {
-      /* تعذّر الاتصال: نعرض آخر رقم معروف بوضوح، ولا نخترع رقمًا */
       var c = HASANAT.cacheGet();
-      var cc = c.zakat_calc, oo = (c.zakat_open || 0) + (c.salah_open || 0) + (c.hub_open || 0), ss = c.share;
-      if(typeof cc === "number"){
-        setText($("nCalc"), cc);
-        setText($("nOpen"), oo);
-        setText($("nShare"), ss);
-        var t2 = cc + oo + (ss || 0);
-        $("totalN").textContent = t2.toLocaleString("en-US");
-        lastTotal = t2;
-        renderTree(t2);
+      if(typeof c.zakat_calc === "number"){
+        var cachedTotal = c.zakat_calc + (c.zakat_open || 0) + (c.salah_open || 0) + (c.hub_open || 0) + (c.share || 0);
+        lastTotal = cachedTotal;
+        renderTree(cachedTotal);
       }
-      $("liveState").classList.add("off");
-      $("liveText").textContent = "تعذّر الاتصال الآن — آخر رقم معروف";
-      $("mizanNote").innerHTML = "العدّاد <b>عام ومشترك</b>، ولا يعرف من أنت. تعذّر الوصول إليه الآن، فالمعروض آخر رقمٍ معروف على هذا الجهاز، وسيتحدّث تلقائيًّا عند عودة الاتصال.";
     }
-    if(!known && live){ /* لا شيء */ }
   }
 
   function load(live){
