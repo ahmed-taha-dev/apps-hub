@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="برامج أحمد طه">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b4436"/>
+      <stop offset="1" stop-color="#021813"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#a9822f"/>
+      <stop offset="0.55" stop-color="#d7b26d"/>
+      <stop offset="1" stop-color="#f4dfa8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round">
+    <path d="M256 424 C256 350 256 300 256 250" stroke-width="16"/>
+    <path d="M256 268 C256 210 236 176 196 138" stroke-width="11"/>
+    <path d="M256 268 C258 210 280 178 322 140" stroke-width="11"/>
+    <path d="M206 208 C186 186 166 174 140 166" stroke-width="8"/>
+    <path d="M306 210 C326 188 346 176 372 168" stroke-width="8"/>
+    <path d="M196 146 C182 126 170 116 154 108" stroke-width="7"/>
+    <path d="M322 148 C336 128 348 118 364 110" stroke-width="7"/>
+    <path d="M256 200 C254 176 253 158 252 136" stroke-width="8"/>
+  </g>
+  <g fill="url(#gold)">
+    <ellipse cx="200" cy="128" rx="26" ry="13" transform="rotate(-32 200 128)"/>
+    <ellipse cx="318" cy="130" rx="26" ry="13" transform="rotate(32 318 130)"/>
+    <ellipse cx="146" cy="160" rx="24" ry="12" transform="rotate(-24 146 160)"/>
+    <ellipse cx="368" cy="162" rx="24" ry="12" transform="rotate(24 368 162)"/>
+    <ellipse cx="252" cy="120" rx="22" ry="11" transform="rotate(-8 252 120)"/>
+    <ellipse cx="160" cy="98" rx="20" ry="10" transform="rotate(-40 160 98)"/>
+    <ellipse cx="360" cy="100" rx="20" ry="10" transform="rotate(40 360 100)"/>
+    <ellipse cx="232" cy="182" rx="22" ry="11" transform="rotate(-28 232 182)"/>
+    <ellipse cx="286" cy="184" rx="22" ry="11" transform="rotate(28 286 184)"/>
+  </g>
+  <circle cx="256" cy="256" r="216" fill="none" stroke="#d7b26d" stroke-opacity="0.22" stroke-width="3"/>
+</svg>

@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>برامج أحمد طه</title>
+<meta name="description" content="برامج نافعة تعمل دون إنترنت: حاسبة الزكاة، مواقيت الصلاة والقبلة، المسبحة، زاد اليوم، رفيق الحافظ. وميزان حسنات مشترك يزيد مع كل استخدام حقيقي. تصميم وإعداد: أحمد محمد طه.">
+<meta name="theme-color" content="#04231c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="برامج أحمد طه">
+<meta property="og:description" content="برامج نافعة تعمل دون إنترنت، وميزان حسنات مشترك يزيد مع كل حساب واستخدام حقيقي في العالم.">
+<meta property="og:locale" content="ar_AR">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{
+  --em-950:#021813; --em-900:#04231c; --em-800:#073328; --em-700:#0b4436;
+  --gold:#d7b26d; --gold-2:#f4dfa8; --gold-3:#a9822f;
+  --cream:#f6efdd; --cream-2:#cfc4a8; --ink-dim:#9db3a8;
+  --line:rgba(215,178,109,.28);
+  --font-display:"Amiri","Scheherazade New","Noto Naskh Arabic","Traditional Arabic",serif;
+  --font-ui:"Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100dvh; font-family:var(--font-ui); color:var(--cream);
+  background:var(--em-950);
+  background-image:
+    radial-gradient(120% 70% at 50% -12%, #0d5341 0%, rgba(6,45,36,.6) 42%, rgba(2,24,19,0) 72%),
+    radial-gradient(80% 50% at 100% 100%, rgba(215,178,109,.10) 0%, rgba(2,24,19,0) 60%),
+    radial-gradient(90% 60% at 0% 20%, rgba(11,68,54,.55) 0%, rgba(2,24,19,0) 65%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:-10%; pointer-events:none; z-index:0; opacity:.45;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23d7b26d' stroke-opacity='0.16' stroke-width='1'%3E%3Cpath d='M80 0 L160 80 L80 160 L0 80 Z'/%3E%3Cpath d='M80 26 L134 80 L80 134 L26 80 Z'/%3E%3Ccircle cx='80' cy='80' r='9'/%3E%3Cpath d='M0 0 L26 26 M160 0 L134 26 M0 160 L26 134 M160 160 L134 134'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:160px 160px;
+  -webkit-mask-image:radial-gradient(75% 60% at 50% 8%, #000 0%, transparent 78%);
+  mask-image:radial-gradient(75% 60% at 50% 8%, #000 0%, transparent 78%);
+  animation:drift 90s linear infinite;
+}
+@keyframes drift{to{transform:translate3d(0,-160px,0)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+.wrap{position:relative; z-index:1; width:100%; max-width:560px; margin:0 auto; padding:24px 16px calc(28px + env(safe-area-inset-bottom))}
+
+/* الترويسة */
+.hero{text-align:center; padding:6px 0 20px}
+.orn{display:flex; align-items:center; justify-content:center; gap:10px; color:var(--gold); opacity:.85; margin-bottom:12px}
+.orn i{display:block; height:1px; width:clamp(34px,18vw,78px); background:linear-gradient(90deg,transparent,var(--gold))}
+.orn i+i{background:linear-gradient(270deg,transparent,var(--gold))}
+.orn svg{width:18px;height:18px;color:var(--gold-2)}
+h1{
+  font-family:var(--font-display); font-weight:700; font-size:clamp(30px,9vw,40px);
+  margin:0 0 10px; letter-spacing:.5px;
+  background:linear-gradient(180deg,#fff7e3 6%,var(--gold-2) 38%,var(--gold) 62%,#b98f3f 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 2px 12px rgba(215,178,109,.18));
+}
+.hero .tag{margin:0 auto; max-width:34ch; color:var(--cream-2); font-size:13.5px; line-height:1.9}
+.hero .rule{width:64px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+
+/* البطاقات */
+.card{
+  position:relative; margin:0 0 16px; padding:20px 18px; border-radius:22px;
+  background:linear-gradient(180deg,rgba(9,58,47,.82),rgba(4,32,25,.9));
+  border:1px solid var(--line);
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.9), inset 0 1px 0 rgba(246,239,221,.05);
+  animation:rise .7s cubic-bezier(.2,.8,.25,1) both;
+}
+@keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.card h2{font-family:var(--font-display); font-size:22px; margin:0 0 6px; color:var(--gold-2); font-weight:700}
+.card p.hint{margin:0 0 14px; color:var(--ink-dim); font-size:13px; line-height:1.85}
+
+/* ميزان الحسنات */
+.mizan{padding-top:22px}
+.live{display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-dim); margin-bottom:10px}
+.live .dot{width:7px;height:7px;border-radius:50%;background:#5ecf9e;box-shadow:0 0 0 0 rgba(94,207,158,.6);animation:pulse 2.4s ease-out infinite}
+.live.off .dot{background:#c98b5e; animation:none; box-shadow:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(94,207,158,.55)}70%{box-shadow:0 0 0 10px rgba(94,207,158,0)}100%{box-shadow:0 0 0 0 rgba(94,207,158,0)}}
+@media (prefers-reduced-motion:reduce){.live .dot{animation:none}}
+.total{text-align:center; padding:6px 0 4px}
+.total .n{
+  display:block; font-family:var(--font-display); font-weight:700; direction:ltr;
+  font-size:clamp(42px,14vw,62px); line-height:1.05; letter-spacing:1px;
+  background:linear-gradient(180deg,#fff9ea 0%,var(--gold-2) 40%,var(--gold) 68%,#b3873a 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  font-variant-numeric:tabular-nums;
+  filter:drop-shadow(0 4px 18px rgba(215,178,109,.22));
+}
+.total .n.bump{animation:bump .7s cubic-bezier(.2,.8,.25,1)}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+.total .lbl{display:block; margin-top:4px; font-size:12.5px; color:var(--ink-dim); letter-spacing:.3px}
+.rows{display:flex; gap:10px; margin-top:16px}
+.rows .cell{flex:1; text-align:center; padding:12px 6px; border-radius:16px; background:rgba(215,178,109,.06); border:1px solid rgba(215,178,109,.18)}
+.rows .num{font-family:var(--font-display); font-size:21px; color:var(--gold-2); font-variant-numeric:tabular-nums; line-height:1.2; direction:ltr}
+.rows .k{font-size:11px; color:var(--ink-dim); margin-top:4px; line-height:1.5}
+.note{font-size:11.5px; color:var(--ink-dim); line-height:1.9; margin:14px 0 0}
+.note b{color:var(--cream-2); font-weight:500}
+
+/* الشجرة */
+.tree-card{padding-bottom:14px}
+.tree-wrap{position:relative; margin:6px -6px 0; border-radius:18px; overflow:hidden;
+  background:radial-gradient(70% 60% at 50% 88%, rgba(215,178,109,.13), rgba(2,24,19,0) 70%)}
+svg#tree{display:block; width:100%; height:auto}
+.leaf{opacity:0; transform-box:fill-box; transform-origin:50% 50%; transform:scale(.2); transition:opacity .5s ease, transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.leaf.on{opacity:1; transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.leaf{transition:none}}
+.caption{margin:10px 4px 4px; font-size:11.5px; color:var(--ink-dim); line-height:1.9; text-align:center}
+.caption b{color:var(--gold-2); font-weight:500}
+
+/* البرامج */
+.apps{display:grid; gap:12px}
+.app{
+  display:flex; align-items:center; gap:14px; text-decoration:none; color:inherit;
+  padding:15px 15px; border-radius:18px;
+  background:linear-gradient(180deg,rgba(9,58,47,.72),rgba(4,32,25,.86));
+  border:1px solid var(--line);
+  transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.app:active{transform:scale(.985)}
+.app:hover{border-color:rgba(215,178,109,.55); box-shadow:0 12px 30px -18px rgba(215,178,109,.5)}
+.app .ico{
+  flex:0 0 46px; width:46px; height:46px; border-radius:14px; display:grid; place-items:center;
+  background:linear-gradient(160deg,rgba(244,223,168,.22),rgba(169,130,47,.14));
+  border:1px solid rgba(215,178,109,.32); color:var(--gold-2);
+}
+.app .ico svg{width:24px;height:24px}
+.app .txt{flex:1; min-width:0}
+.app .ttl{font-family:var(--font-display); font-size:18px; color:var(--cream); margin:0 0 3px; font-weight:700}
+.app .sub{margin:0; font-size:11.5px; color:var(--ink-dim); line-height:1.6}
+.app .arrow{flex:0 0 auto; color:var(--gold); opacity:.8}
+
+/* الأزرار */
+.actions{display:flex; gap:10px; margin-top:4px}
+.btn{
+  flex:1; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-family:var(--font-ui); font-size:15px; font-weight:700; cursor:pointer;
+  padding:14px 12px; border-radius:16px; border:1px solid transparent; text-decoration:none;
+  background:linear-gradient(160deg,#fbeec4 0%,var(--gold-2) 26%,var(--gold) 58%,#b3873a 100%);
+  color:#20180a; box-shadow:0 10px 24px -14px rgba(215,178,109,.9);
+}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:rgba(215,178,109,.08); color:var(--gold-2); border-color:rgba(215,178,109,.34); box-shadow:none; font-weight:500}
+.btn svg{width:18px;height:18px}
+
+footer{text-align:center; padding:22px 6px 0}
+footer .credit{font-family:var(--font-display); font-size:15px; color:var(--gold-2); margin:0 0 6px}
+footer .credit b{font-weight:700}
+footer .fine{font-size:11px; color:var(--ink-dim); line-height:1.85; margin:0 auto; max-width:40ch}
+.toast{
+  position:fixed; inset-inline:16px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:9;
+  max-width:480px; margin:0 auto; text-align:center; padding:12px 16px; border-radius:14px;
+  background:rgba(6,42,34,.96); border:1px solid var(--line); color:var(--cream);
+  font-size:13px; opacity:0; transform:translateY(10px); pointer-events:none;
+  transition:opacity .3s ease, transform .3s ease;
+}
+.toast.on{opacity:1; transform:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="orn"><i></i>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2.6 6.1 6.6.5-5 4.3 1.5 6.5L12 16.6 6.3 19.9l1.5-6.5-5-4.3 6.6-.5z" stroke="currentColor" stroke-width="1.2"/></svg>
+      <i></i>
+    </div>
+    <h1>برامج أحمد طه</h1>
+    <p class="tag">تطبيقاتٌ نافعة، تعمل على جهازك دون إنترنت، ولا تجمع منك بياناتٍ ولا تُرسلها.</p>
+    <div class="rule"></div>
+  </header>
+
+  <section class="card mizan" aria-labelledby="mizan-h">
+    <span class="live" id="liveState"><span class="dot"></span><span id="liveText">عدّادٌ حي، يتحدّث الآن</span></span>
+    <h2 id="mizan-h">ميزان الحسنات</h2>
+    <p class="hint">عدّادٌ واحدٌ مشترك بين كل من يستخدم هذه البرامج في العالم: يزيد مع كل حسابِ زكاةٍ يُتمّه أحدهم، ومع كل فتحٍ لبرنامج، ومع كل مشاركة. رقمٌ حقيقي، لا مُبالغٌ فيه ولا مُقدَّر.</p>
+
+    <div class="total">
+      <span class="n" id="totalN">—</span>
+      <span class="lbl">إجمالي الأعمال المحسوبة في العالم</span>
+    </div>
+
+    <div class="rows">
+      <div class="cell"><div class="num" id="nCalc">—</div><div class="k">حساب زكاة</div></div>
+      <div class="cell"><div class="num" id="nOpen">—</div><div class="k">فتحة للبرامج</div></div>
+      <div class="cell"><div class="num" id="nShare">—</div><div class="k">مشاركة</div></div>
+    </div>
+
+    <p class="note" id="mizanNote">العدّاد <b>عام ومشترك</b>، ولا يعرف من أنت: لا أسماء ولا أرقامًا ولا مواقع. وإن انقطع الاتصال ظهر آخر رقمٍ معروف.</p>
+  </section>
+
+  <section class="card tree-card" aria-labelledby="tree-h">
+    <h2 id="tree-h">شجرة الصدقة الجارية</h2>
+    <p class="hint">كلّما وقع في العالم حسابٌ أو فتحٌ أو مشاركة، أورقت الشجرة ورقةً جديدة.</p>
+    <div class="tree-wrap">
+      <svg id="tree" viewBox="0 0 320 300" role="img" aria-label="شجرة تنمو بعدد استخدامات البرامج">
+        <defs>
+          <linearGradient id="bark" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#8a6a26"/>
+            <stop offset="55%" stop-color="#c9a45c"/>
+            <stop offset="100%" stop-color="#f4dfa8"/>
+          </linearGradient>
+          <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#9be0bd"/>
+            <stop offset="100%" stop-color="#d7b26d"/>
+          </linearGradient>
+          <radialGradient id="ground" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(215,178,109,.30)"/>
+            <stop offset="100%" stop-color="rgba(215,178,109,0)"/>
+          </radialGradient>
+          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3"/>
+          </filter>
+        </defs>
+
+        <ellipse cx="160" cy="286" rx="118" ry="20" fill="url(#ground)"/>
+        <ellipse cx="160" cy="284" rx="42" ry="6" fill="rgba(215,178,109,.22)" filter="url(#soft)"/>
+
+        <g id="branches" fill="none" stroke="url(#bark)" stroke-linecap="round">
+          <path d="M160 284 C160 252 160 224 160 198" stroke-width="9"/>
+          <path d="M160 206 C160 172 152 146 134 118" stroke-width="6.4"/>
+          <path d="M160 206 C161 172 172 148 192 116" stroke-width="6.4"/>
+          <path d="M142 148 C130 132 116 124 100 120" stroke-width="4.2"/>
+          <path d="M178 150 C190 134 204 126 220 121" stroke-width="4.2"/>
+          <path d="M134 122 C126 108 118 100 108 92" stroke-width="3.4"/>
+          <path d="M190 120 C198 106 206 98 216 90" stroke-width="3.4"/>
+          <path d="M160 168 C158 148 157 132 156 112" stroke-width="3.6"/>
+          <path d="M156 114 C150 100 144 92 136 84" stroke-width="2.6"/>
+          <path d="M156 114 C164 100 172 94 180 88" stroke-width="2.6"/>
+          <path d="M110 96 C104 88 98 84 90 80" stroke-width="2.2"/>
+          <path d="M214 94 C220 86 226 82 234 78" stroke-width="2.2"/>
+          <path d="M126 156 C114 150 106 146 96 144" stroke-width="2.6"/>
+          <path d="M196 158 C208 152 216 148 226 146" stroke-width="2.6"/>
+        </g>
+
+        <g id="leaves"></g>
+      </svg>
+    </div>
+    <p class="caption">كلُّ ورقةٍ هنا <b>حدثٌ حقيقي</b> وقع في العالم. والرقمُ في الأعلى هو العدد الدقيق.</p>
+  </section>
+
+  <section class="card" aria-labelledby="apps-h">
+    <h2 id="apps-h">البرامج</h2>
+    <p class="hint">خمسة برامج، كلها تعمل دون إنترنت بعد أول فتح.</p>
+    <div class="apps">
+
+      <a class="app" href="https://ahmed-taha-dev.github.io/zakat/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h13.5a2.5 2.5 0 0 1 0 5H6.5A2.5 2.5 0 0 0 4 14v3.5h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="16.6" cy="9" r="1.1" fill="currentColor"/></svg></span>
+        <span class="txt">
+          <span class="ttl">حاسبة الزكاة</span>
+          <span class="sub">نصاب مالك ومقدار زكاتك في دقائق، بالمال والذهب والفضة.</span>
+        </span>
+        <span class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+
+      <a class="app" href="https://ahmed-taha-dev.github.io/salah-times/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M17.5 3.2l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor"/></svg></span>
+        <span class="txt">
+          <span class="ttl">مواقيت الصلاة والقِبلة</span>
+          <span class="sub">مواقيت دقيقة تُحسب على جهازك، واتجاه القِبلة ببوصلة.</span>
+        </span>
+        <span class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+
+      <a class="app" href="https://ahmed-taha-dev.github.io/misbaha/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15" r="5.2" stroke="currentColor" stroke-width="1.4"/><path d="M12 3.5c3 0 5.5 1.2 7 3.2M12 3.5c-3 0-5.5 1.2-7 3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg></span>
+        <span class="txt">
+          <span class="ttl">مسبحة الذكر</span>
+          <span class="sub">سبّح واذكر، وعدّادك محفوظ على جهازك.</span>
+        </span>
+        <span class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+
+      <a class="app" href="https://ahmed-taha-dev.github.io/zad-alyoum/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4.5h9.5a3.5 3.5 0 0 1 3.5 3.5v11H8.5A3.5 3.5 0 0 1 5 15.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 9h6M9 12.5h4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+        <span class="txt">
+          <span class="ttl">زاد اليوم</span>
+          <span class="sub">آيةٌ من القرآن وحديثٌ صحيح، يتجدّدان كل يوم.</span>
+        </span>
+        <span class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+
+      <a class="app" href="https://ahmed-taha-dev.github.io/rafiq-alhafiz/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5c2.5-1.2 5-1.2 8 0v14c-3-1.2-5.5-1.2-8 0zM20 5.5c-2.5-1.2-5-1.2-8 0v14c3-1.2 5.5-1.2 8 0z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+        <span class="txt">
+          <span class="ttl">رفيق الحافظ</span>
+          <span class="sub">اقرأ المصحف واستمع للتلاوة وراجع حفظك آيةً بآية.</span>
+        </span>
+        <span class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="share-h">
+    <h2 id="share-h">انشر الخير</h2>
+    <p class="hint">شارك الصفحة، فالدالُّ على الخير كفاعله. وكلُّ مشاركةٍ تُحصى في الشجرة.</p>
+    <div class="actions">
+      <button class="btn" id="fbShare" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.2h2.4l.4-2.8h-2.8V9.2c0-.8.2-1.4 1.4-1.4h1.5V5.3c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2H8.1V14h2.4v7z"/></svg>
+        شارك على فيسبوك
+      </button>
+      <button class="btn ghost" id="copyLink" type="button">نسخ الرابط</button>
+    </div>
+  </section>
+
+  <footer>
+    <p class="credit">تصميم وإعداد: <b>أحمد محمد طه</b></p>
+    <p class="fine">صدقةٌ جارية بإذن الله. البرامج تعمل دون إنترنت، ولا تجمع بياناتٍ شخصية. والعدّاد المشترك لا يسجّل سوى عدد الأحداث، بلا أسماء ولا عناوين.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============ العدّاد العالمي المشترك (ميزان الحسنات) ============ */
+var HASANAT = (function(){
+  "use strict";
+  var NS = "ahmed-taha-apps", MIRROR = "ahmed-taha-apps-";
+  var A = "https://abacus.jasoncameron.dev/";
+  var B = "https://countapi.mileshilliard.com/api/v1/";
+  var TIMEOUT = 8000;
+  function req(url){
+    return new Promise(function(resolve){
+      var settled = false;
+      var ctl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = setTimeout(function(){ settled = true; if(ctl){ try{ ctl.abort(); }catch(e){} } resolve(null); }, TIMEOUT);
+      fetch(url, {cache:"no-store", mode:"cors", credentials:"omit", signal: ctl ? ctl.signal : undefined})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){
+          if(settled) return; settled = true; clearTimeout(timer);
+          resolve(d && typeof d.value === "number" && isFinite(d.value) ? d.value : null);
+        })
+        .catch(function(){ if(settled) return; settled = true; clearTimeout(timer); resolve(null); });
+    });
+  }
+  function hit(key){
+    /* نكتب في خدمتين مستقلتين، فيبقى العدّ صحيحًا لو تعطّلت إحداهما */
+    req(A + "hit/" + NS + "/" + key);
+    req(B + "hit/" + MIRROR + key);
+  }
+  function readOne(key){
+    return Promise.all([req(A + "get/" + NS + "/" + key), req(B + "get/" + MIRROR + key)]).then(function(v){
+      var best = null;
+      for(var i = 0; i < v.length; i++){ if(v[i] !== null && (best === null || v[i] > best)) best = v[i]; }
+      return best;
+    });
+  }
+  function readAll(keys){
+    var out = {};
+    return Promise.all(keys.map(function(k){
+      return readOne(k).then(function(v){ out[k] = v; });
+    })).then(function(){ return out; });
+  }
+  function cacheGet(){
+    try{ return JSON.parse(localStorage.getItem("hasanat.cache.v1") || "{}") || {}; }catch(e){ return {}; }
+  }
+  function cacheSet(map){
+    try{
+      var o = cacheGet();
+      for(var k in map){ if(typeof map[k] === "number" && isFinite(map[k])) o[k] = map[k]; }
+      localStorage.setItem("hasanat.cache.v1", JSON.stringify(o));
+    }catch(e){}
+  }
+  function openOnce(key){
+    try{
+      if(sessionStorage.getItem("hasanat.open." + key)) return;
+      sessionStorage.setItem("hasanat.open." + key, "1");
+    }catch(e){}
+    hit(key);
+  }
+  function fmt(n){
+    return (typeof n === "number" && isFinite(n)) ? Math.round(n).toLocaleString("en-US") : "—";
+  }
+  return {hit:hit, readOne:readOne, readAll:readAll, cacheGet:cacheGet, cacheSet:cacheSet, openOnce:openOnce, fmt:fmt};
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var KEYS = ["zakat_calc", "zakat_open", "salah_open", "hub_open", "share"];
+  var MAX_LEAVES = 220;
+  var lastTotal = null;
+
+  /* ---------- الشجرة ---------- */
+  var leafLayer = $("leaves");
+  var branches = Array.prototype.slice.call(document.querySelectorAll("#branches path"));
+  var slots = [];
+
+  function rng(seed){
+    var s = seed >>> 0;
+    return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  function buildSlots(){
+    var rand = rng(20261227);
+    var perPath = [16, 26, 26, 22, 22, 18, 18, 24, 12, 12, 10, 10, 12, 12];
+    branches.forEach(function(p, pi){
+      var n = perPath[pi] || 10;
+      var len = 0;
+      try{ len = p.getTotalLength(); }catch(e){ len = 0; }
+      if(!len) return;
+      for(var i = 0; i < n; i++){
+        var t = (i + 0.6) / n;
+        var pt;
+        try{ pt = p.getPointAtLength(len * t); }catch(e){ continue; }
+        var jitterX = (rand() - 0.5) * 26;
+        var jitterY = (rand() - 0.5) * 22;
+        slots.push({
+          x: pt.x + jitterX,
+          y: pt.y + jitterY,
+          r: -60 + rand() * 120,
+          s: 0.72 + rand() * 0.5,
+          blossom: rand() < 0.16
+        });
+      }
+    });
+    slots.sort(function(a, b){ return a.y - b.y; });
+    slots = slots.slice(0, MAX_LEAVES);
+  }
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function makeLeaf(slot, i){
+    var g = document.createElementNS(SVGNS, "g");
+    g.setAttribute("class", "leaf");
+    g.setAttribute("transform", "translate(" + slot.x.toFixed(1) + "," + slot.y.toFixed(1) + ") rotate(" + slot.r.toFixed(0) + ") scale(" + slot.s.toFixed(2) + ")");
+    var shape;
+    if(slot.blossom){
+      shape = document.createElementNS(SVGNS, "path");
+      shape.setAttribute("d", "M0 0 C3 -5 9 -5 9 0 C9 5 3 5 0 0 Z M-4 -1 C-9 -5 -9 3 -4 2 Z M4 2 C9 6 11 -2 6 -2 Z");
+      shape.setAttribute("fill", "#f4dfa8");
+      shape.setAttribute("opacity", "0.95");
+    } else {
+      shape = document.createElementNS(SVGNS, "path");
+      shape.setAttribute("d", "M0 0 C4 -6 12 -6 16 0 C12 6 4 6 0 0 Z");
+      shape.setAttribute("fill", "url(#leafG)");
+      shape.setAttribute("opacity", "0.9");
+    }
+    g.appendChild(shape);
+    g.style.transitionDelay = Math.min(i * 18, 1400) + "ms";
+    leafLayer.appendChild(g);
+    return g;
+  }
+
+  var leaves = [];
+  function renderTree(count){
+    if(!slots.length) buildSlots();
+    var want = Math.max(0, Math.min(slots.length, count || 0));
+    while(leaves.length < want){
+      var i = leaves.length;
+      leaves.push(makeLeaf(slots[i], i));
+    }
+    requestAnimationFrame(function(){
+      for(var k = 0; k < want; k++){ if(!leaves[k].classList.contains("on")) leaves[k].classList.add("on"); }
+    });
+  }
+
+  /* ---------- الأرقام ---------- */
+  function setText(el, n){
+    el.textContent = HASANAT.fmt(n);
+  }
+
+  function render(stats, live){
+    var calc = stats.zakat_calc, opens = (stats.zakat_open || 0) + (stats.salah_open || 0) + (stats.hub_open || 0), share = stats.share;
+    var known = (typeof calc === "number" && typeof share === "number" && (typeof stats.zakat_open === "number"));
+    var total = (typeof calc === "number" ? calc : 0) + opens + (typeof share === "number" ? share : 0);
+
+    if(live){
+      setText($("nCalc"), calc);
+      setText($("nOpen"), opens);
+      setText($("nShare"), share);
+      var tn = $("totalN");
+      var prev = lastTotal;
+      tn.textContent = total.toLocaleString("en-US");
+      lastTotal = total;
+      if(prev !== null && total > prev){ tn.classList.remove("bump"); void tn.offsetWidth; tn.classList.add("bump"); }
+      $("liveState").classList.remove("off");
+      $("liveText").textContent = "عدّادٌ حي، يتحدّث الآن";
+      renderTree(total);
+    } else {
+      /* تعذّر الاتصال: نعرض آخر رقم معروف بوضوح، ولا نخترع رقمًا */
+      var c = HASANAT.cacheGet();
+      var cc = c.zakat_calc, oo = (c.zakat_open || 0) + (c.salah_open || 0) + (c.hub_open || 0), ss = c.share;
+      if(typeof cc === "number"){
+        setText($("nCalc"), cc);
+        setText($("nOpen"), oo);
+        setText($("nShare"), ss);
+        var t2 = cc + oo + (ss || 0);
+        $("totalN").textContent = t2.toLocaleString("en-US");
+        lastTotal = t2;
+        renderTree(t2);
+      }
+      $("liveState").classList.add("off");
+      $("liveText").textContent = "تعذّر الاتصال الآن — آخر رقم معروف";
+      $("mizanNote").innerHTML = "العدّاد <b>عام ومشترك</b>، ولا يعرف من أنت. تعذّر الوصول إليه الآن، فالمعروض آخر رقمٍ معروف على هذا الجهاز، وسيتحدّث تلقائيًّا عند عودة الاتصال.";
+    }
+    if(!known && live){ /* لا شيء */ }
+  }
+
+  function load(live){
+    HASANAT.readAll(KEYS).then(function(stats){
+      var any = KEYS.some(function(k){ return typeof stats[k] === "number"; });
+      if(any){ HASANAT.cacheSet(stats); }
+      render(stats, any);
+    });
+  }
+
+  /* ---------- التشغيل ---------- */
+  buildSlots();
+  HASANAT.openOnce("hub_open");
+  load(true);
+  setTimeout(function(){ load(true); }, 2500);
+
+  var shareUrl = location.href.split("#")[0];
+
+  $("fbShare").addEventListener("click", function(){
+    HASANAT.hit("share");
+    setTimeout(function(){ load(true); }, 1200);
+    var u = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl);
+    window.open(u, "_blank", "noopener");
+  });
+
+  $("copyLink").addEventListener("click", function(){
+    var done = function(){ toast("تم نسخ الرابط، شاركه مع من تحب."); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(shareUrl).then(done).catch(function(){ fallback(shareUrl, done); });
+    } else { fallback(shareUrl, done); }
+  });
+
+  function fallback(text, cb){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); cb(); }catch(e){ toast(text); }
+    document.body.removeChild(ta);
+  }
+  var toastTimer;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+  }
+})();
+</script>
+</body>
+</html>
