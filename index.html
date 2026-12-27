@@ -11,14 +11,17 @@
 <meta property="og:description" content="برامج زاد المسلم: تطبيقات نافعة للزكاة والصلاة والذِّكر والحفظ، تعمل دون إنترنت بعد فتحها أول مرة.">
 <meta property="og:locale" content="ar_AR">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --em-950:#021813; --em-900:#04231c; --em-800:#073328; --em-700:#0b4436;
   --gold:#d7b26d; --gold-2:#f4dfa8; --gold-3:#a9822f;
   --cream:#f6efdd; --cream-2:#cfc4a8; --ink-dim:#9db3a8;
   --line:rgba(215,178,109,.28);
-  --font-display:"Amiri","Scheherazade New","Noto Naskh Arabic","Traditional Arabic",serif;
-  --font-ui:"Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --font-display:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+  --font-ui:"Tajawal","Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -160,8 +163,8 @@ footer .fine{font-size:11px; color:var(--ink-dim); line-height:1.85; margin:0 au
 .toast.on{opacity:1; transform:none}
 
 :root{
-  --font-display:"Noto Naskh Arabic","Noto Serif Arabic","Amiri","Traditional Arabic",serif;
-  --font-ui:"Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --font-display:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+  --font-ui:"Tajawal","Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
   --line:rgba(215,178,109,.38);
 }
 body{
@@ -255,6 +258,23 @@ footer .fine{max-width:42ch;font-size:12px;line-height:2}
   body::before,.hero::before{animation:none}
   .card,.app,.btn,.leaf{animation:none;transition:none}
   .reveal-ready .reveal{opacity:1;transform:none;filter:none;transition:none}
+}
+
+
+/* Arabic typography: elegant display face, clear modern body face. */
+body{font-feature-settings:"kern" 1,"liga" 1;font-kerning:normal}
+h1{font-size:clamp(39px,10.7vw,54px);line-height:1.42;letter-spacing:0}
+.hero .tag{font-size:clamp(15px,4vw,17px);line-height:2.08}
+.card h2{font-size:26px;line-height:1.48}
+.card p.hint{font-size:14px;line-height:2}
+.app .ttl{font-size:20px;line-height:1.5}
+.app .sub{font-size:13px;line-height:1.9}
+footer .credit{font-size:18px;line-height:1.7}
+footer .fine{font-size:12.5px;line-height:2}
+@media (max-width:390px){
+  h1{font-size:clamp(39px,10.5vw,45px);line-height:1.42}
+  .app .sub{font-size:12.5px;line-height:1.9}
+  .card h2{font-size:25px}
 }
 
 </style>
